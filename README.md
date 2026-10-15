@@ -1,6 +1,6 @@
 # WoS Porter — Windows ARM64 Porting Agent
 
-AI-powered agents that automatically port open-source x64 Windows applications to native ARM64. Ships as a **GitHub Copilot** VS Code extension and a **Claude Code** plugin.
+AI-powered agents that automatically port open-source x64 Windows applications to native ARM64. Ships as a **GitHub Copilot** VS Code extension, a **Claude Code** plugin, and a **Codex CLI** plugin — use it wherever you work.
 
 ## What It Does
 
@@ -27,11 +27,33 @@ Give it a GitHub repository URL or a local path to an x64 project and it will:
 
 - **[GitHub Copilot (VS Code Extension)](docs/copilot-installation.md)** — Install VSIX, open Copilot Chat, and start porting
 - **[Claude Code (Plugin)](claude-plugin/README.md)** — Install and run as a Claude Code plugin
-- **[Run in the Cloud (GitHub Actions)](docs/github-actions.md)** — No local ARM64 machine needed; runs on `windows-11-arm` runners
+- **[Codex CLI (Plugin)](codex-plugin/README.md)** — Install and run as a Codex plugin
+- **[Run in the Cloud (GitHub Actions)](docs/github-actions.md)** — No local ARM64 machine needed; runs on `windows-11-arm` runners. **Best for small, straightforward projects** — use Claude Code or Copilot locally for medium/complex projects.
+
+## Skip Optimization (Porting Only)
+
+By default the pipeline runs NEON optimization (Phase 7) after building and testing. Set `WOS_SKIP_OPTIMIZE=1` to skip it when you only need a working ARM64 port.
+
+→ **[Skip Optimization guide](docs/skip-optimization.md)**
+
+## x64 Competitive Analysis
+
+Run the `x64-benchmarker` agent to capture an x64 baseline, then pass it to the porter via `WOS_X64_BENCH` to enable gap-driven differential optimization and generate an ARM64 vs x64 performance comparison table.
+
+→ **[x64 Competitive Analysis guide](docs/x64-competitive-analysis.md)**
+
+## ETL Hotspot Optimization
+
+Use the `wos-etl-hotspot` agent when you have a representative Windows performance trace (`.etl`). It identifies the top-20 CPU-hottest functions in that workload, walks their transitive call graphs, and applies ARM64 optimizations (NEON/SVE/SVE2/SME vectorization, scalar/branch/memory tuning, build flags) to exactly those hotspots — rather than optimizing speculatively.
+
+→ **[ETL Hotspot Optimization guide](docs/etl-hotspot-optimization.md)**
 
 ## Documentation
 
 - [WoS Porter Details](docs/wos-porter-details.md) — Agents, instructions, skills, prompts, commands, supported build systems
+- [ETL Hotspot Optimization](docs/etl-hotspot-optimization.md) — Trace-driven ARM64 optimization using the `wos-etl-hotspot` agent (Copilot, Claude, Codex)
+- [Skip Optimization](docs/skip-optimization.md) — How to skip Phase 7 when only porting is needed
+- [x64 Competitive Analysis](docs/x64-competitive-analysis.md) — Baseline benchmarking and differential optimization guide
 - [Development](docs/development.md) — Build, package, and publish commands for contributors
 
 ## License
